@@ -1,0 +1,9 @@
+{
+  "source": "UCI Taiwan \u2022 credit card default",
+  "rows": 30000,
+  "epochs": 20,
+  "seed": 42,
+  "width": 39,
+  "draws": 30,
+  "winner": "XGBoost"
+}
