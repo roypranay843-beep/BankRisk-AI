@@ -5,6 +5,10 @@ Download and open [BankRiskAI_Report.html](BankRiskAI_Report.html) in a browser 
 
 Open [BankRiskAI_Advanced.ipynb](BankRiskAI_Advanced.ipynb) in Google Colab to study the executed analysis or choose Runtime → Run all to repeat data acquisition, tuning, training, calibration and testing. CPU is sufficient. This notebook is self-contained. Its saved output comes from a local CPU run. It downloads the public dataset and uses temporary storage. The last cell builds a private archive. Use the separate project folder for the dashboard, API and extra audits.
 
+## Run with Docker
+
+On Windows with Docker Desktop running in Linux container mode, double-click [Start_Docker.bat](Start_Docker.bat). The first run builds the image, downloads the dataset from UCI and trains all nine candidates. Later starts reuse the verified models in the local Docker volume. See [Docker and GitHub Actions](OPERATIONS.md) for exact commands, tests and troubleshooting.
+
 ## Architecture
 
 ```mermaid
@@ -26,7 +30,7 @@ flowchart TD
     K --> L
 ```
 
-[Benchmark metrics](results/metrics.csv) · [Validation ranking](results/validation.csv) · [Review results](results/policies.csv) · [Bootstrap intervals](results/intervals.csv) · [CI workflow](.github/workflows/ci.yml)
+[Benchmark metrics](results/metrics.csv) · [Validation ranking](results/validation.csv) · [Review results](results/policies.csv) · [Bootstrap intervals](results/intervals.csv) · [CI workflow](../../.github/workflows/ci.yml)
 
 This repository includes the executed notebook, offline report and aggregate results. Training creates the private models and account-level outputs locally. The first training run needs access to UCI. The included GitHub Actions workflow is configured to run training and tests on pushes to main and pull requests.
 
@@ -58,7 +62,7 @@ Of 995 actual defaults, XGBoost identified 318 and missed 677. The queue include
 
 ## Reproduce from the source folder
 
-Python 3.12 with a virtual environment is recommended. Windows users with the Python launcher can double-click Start_Dashboard.bat after extracting the whole folder. It creates a virtual environment and installs dependencies and trains the models on first use. Windows and Docker were not tested. For manual setup use the following commands. On Windows replace the activation line with .venv\Scripts\Activate.ps1 in PowerShell.
+Python 3.12 with a virtual environment is recommended. Windows users with the Python launcher can double-click Start_Dashboard.bat after extracting the whole folder. It creates a virtual environment and installs dependencies and trains the models on first use. The Windows launchers require a Windows machine. See OPERATIONS.md for the scope of the checks. For manual setup use the following commands. On Windows replace the activation line with .venv\Scripts\Activate.ps1 in PowerShell.
 
 ```bash
 python -m venv .venv
@@ -99,14 +103,6 @@ Set RUN to run_new for the API, tests and dashboard. Use `export RUN=run_new` on
 Run `python -m uvicorn api:app --host 127.0.0.1 --port 8000`. Open http://127.0.0.1:8000/docs and send example.json to POST /score. GET /health reports the selected model. Input arrays require six values each, oldest first. No authentication is included. Keep the services local.
 
 Run `python monitor.py run new_batch.csv` to check an independent input batch with LIMIT_BAL, PAY_6 through PAY_2 and PAY_0, BILL_AMT1–6 and PAY_AMT1–6. The feature contract rejects missing and nonfinite inputs. The monitor flags mean shifts above 0.3 training standard deviations or undefined comparisons. This offline diagnostic cannot establish future performance.
-
-Optional Linux amd64 Docker commands require a locally generated run/ directory. Run services in separate terminals.
-
-```bash
-docker build -t bankrisk .
-docker run --rm -p 127.0.0.1:8000:8000 bankrisk
-docker run --rm -p 127.0.0.1:8501:8501 bankrisk python -m streamlit run dashboard.py --server.address 0.0.0.0
-```
 
 ## Source and limitations
 
